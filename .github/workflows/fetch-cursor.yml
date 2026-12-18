@@ -1,0 +1,24 @@
+name: fetch-cursor
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download Grok Build (Cursor) Linux deb
+        run: |
+          set -e
+          url="https://api2.cursor.sh/updates/download/golden/linux-x64-deb/cursor/latest"
+          curl -fL --retry 3 -o cursor.deb "$url"
+          ls -lh cursor.deb
+          file cursor.deb
+      - name: Publish as a release asset
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: cursor-deb
+          name: cursor deb
+          files: cursor.deb
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
